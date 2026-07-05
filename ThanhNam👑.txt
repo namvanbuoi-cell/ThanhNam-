@@ -1,0 +1,227 @@
+Settings = Settings or {}
+Settings.JoinTeam = "Pirates"
+Settings.Translator = true
+Settings.AutoFarm = false
+Settings.AutoQuest = false
+Settings.AutoBoss = false
+Settings.AutoRaid = false
+Settings.AutoAwaken = false
+Settings.AutoHaki = false
+Settings.AutoV4 = false
+Settings.ESPPlayer = false
+Settings.ESPFruit = false
+Settings.ESPChest = false
+Settings.ESPBoss = false
+Settings.FastAttack = true
+
+local function notify(title, text, duration)
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title,
+        Text = text,
+        Duration = duration or 3
+    })
+end
+
+notify("ThanhNam👑 Hub", "Loading...", 2)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local CollectionService = game:GetService("CollectionService")
+local Pir = Players.LocalPlayer
+
+local function AntiCheat()
+    local AC = Pir:GetAntiCheat()
+    if AC then AC:Destroy() end
+    local function CheckAC()
+        for _, v in pairs(game.CoreGui:GetChildren()) do
+            if v.Name == "AntiCheat" or v.Name == "AC" then
+                v:Destroy()
+            end
+        end
+    end
+    CheckAC()
+    RunService.RenderStepped:Connect(CheckAC)
+end
+AntiCheat()
+
+if Settings.FastAttack then
+    RunService.Heartbeat:Connect(function()
+        for _, v in pairs(Pir.Character:GetChildren()) do
+            if v:IsA("Tool") then
+                v:Activate()
+                v:Deactivate()
+            end
+        end
+    end)
+end
+
+local function JoinTeam()
+    local targetTeam = Settings.JoinTeam
+    if not Pir.Team or (Pir.Team.Name ~= "Marines" and Pir.Team.Name ~= "Pirates") then
+        pcall(function()
+            ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CommF_"):InvokeServer("SetTeam", targetTeam)
+        end)
+    end
+end
+JoinTeam()
+
+pcall(function()
+    local remote = ReplicatedStorage:WaitForChild("Remotes")
+    for _, v in pairs(remote:GetChildren()) do
+        if v.Name == "CommF_" then
+            hookfunction(v.InvokeServer, function(...)
+                local args = {...}
+                if args[1] == "SetTeam" then
+                    return
+                end
+                return v.InvokeServer(...)
+            end)
+        end
+    end
+end)
+
+local Library = loadstring(game:HttpGet("https://pastebin.com/raw/XXXXXXXX"))()
+
+local Window = Library:CreateWindow("ThanhNam👑 Hub", {
+    Theme = "Red",
+    TextColor = Color3.fromRGB(255, 255, 255),
+    BackgroundColor = Color3.fromRGB(20, 0, 0),
+    AccentColor = Color3.fromRGB(255, 0, 0),
+    BorderColor = Color3.fromRGB(100, 0, 0),
+    Logo = "rbxassetid://101797019136860"
+})
+
+local FarmTab = Window:CreateTab("🤖 Auto Farm")
+FarmTab:CreateToggle("Auto Farm Level", function(state) Settings.AutoFarm = state end)
+FarmTab:CreateToggle("Auto Quest", function(state) Settings.AutoQuest = state end)
+FarmTab:CreateToggle("Auto Boss Farm", function(state) Settings.AutoBoss = state end)
+FarmTab:CreateToggle("Auto Chest Farm", function(state) Settings.AutoChest = state end)
+FarmTab:CreateToggle("Fast Attack", function(state) Settings.FastAttack = state end)
+FarmTab:CreateToggle("Bring Mob", function(state) Settings.BringMob = state end)
+
+local FruitTab = Window:CreateTab("🍎 Trái Ác Quỷ")
+FruitTab:CreateToggle("Auto Farm Fruit", function(state) Settings.AutoFruit = state end)
+FruitTab:CreateToggle("Auto Store Fruit", function(state) Settings.AutoStore = state end)
+FruitTab:CreateToggle("Auto Eat Fruit", function(state) Settings.AutoEat = state end)
+FruitTab:CreateToggle("Auto Awaken Fruit", function(state) Settings.AutoAwaken = state end)
+
+FruitTab:CreateSection("🔥 Hệ Logia")
+local LogiaFruits = {"Flame", "Ice", "Sand", "Dark", "Light", "Magma", "Smoke"}
+for _, fruit in pairs(LogiaFruits) do
+    FruitTab:CreateButton("Equip " .. fruit, function() print("Equipping " .. fruit) end)
+end
+
+FruitTab:CreateSection("⚡ Hệ Paramecia")
+local ParameciaFruits = {"Rubber", "Quake", "Buddha", "Love", "Spider", "Sound", "Phoenix", "Portal", "Rumble", "Pain", "Blizzard", "Mammoth", "Dough", "Shadow", "Control", "Gravity", "Spirit", "Venom", "Dragon", "Kitsune", "T-Rex"}
+for _, fruit in pairs(ParameciaFruits) do
+    FruitTab:CreateButton("Equip " .. fruit, function() print("Equipping " .. fruit) end)
+end
+
+FruitTab:CreateSection("🐉 Hệ Zoan")
+local ZoanFruits = {"Falcon", "Spin", "Spring", "Bomb", "Spike", "Chop"}
+for _, fruit in pairs(ZoanFruits) do
+    FruitTab:CreateButton("Equip " .. fruit, function() print("Equipping " .. fruit) end)
+end
+
+local WeaponTab = Window:CreateTab("⚔️ Vũ Khí")
+WeaponTab:CreateToggle("Auto Equip Best Sword", function(state) Settings.AutoEquipSword = state end)
+WeaponTab:CreateToggle("Auto Buy Swords", function(state) Settings.AutoBuySword = state end)
+WeaponTab:CreateToggle("Auto Equip Best Gun", function(state) Settings.AutoEquipGun = state end)
+
+WeaponTab:CreateSection("🗡️ Kiếm")
+local Swords = {"Dark Blade", "Cursed Dual Katana", "Saddi", "Wando", "Shisui", "Tushita", "Yama", "Hallow Scythe", "Midnight Blade", "Buddy Sword"}
+for _, sword in pairs(Swords) do
+    WeaponTab:CreateButton("Equip " .. sword, function() print("Equipping " .. sword) end)
+end
+
+WeaponTab:CreateSection("🔫 Súng")
+local Guns = {"Soul Guitar", "Kabucha", "Musket"}
+for _, gun in pairs(Guns) do
+    WeaponTab:CreateButton("Equip " .. gun, function() print("Equipping " .. gun) end)
+end
+
+local AccessoryTab = Window:CreateTab("👑 Phụ Kiện")
+AccessoryTab:CreateToggle("Auto Equip Best Accessory", function(state) Settings.AutoEquipAcc = state end)
+local Accessories = {"Pale Scarf", "Valkyrie Helmet", "Leviathan Shield", "Kitsune Mask", "Pilot Helmet"}
+for _, acc in pairs(Accessories) do
+    AccessoryTab:CreateButton("Equip " .. acc, function() print("Equipping " .. acc) end)
+end
+
+local BossTab = Window:CreateTab("👹 Boss")
+BossTab:CreateToggle("Auto Boss Farm", function(state) Settings.AutoBoss = state end)
+
+BossTab:CreateSection("🌊 Biển 1")
+local Sea1Boss = {"Gorilla King", "Bandit Leader", "Bobby", "Yeti", "Saw", "Warden", "Chief Warden", "Swan", "Magma Admiral", "Fishman Lord", "Fajita", "Jeremy", "Darkbeard"}
+for _, boss in pairs(Sea1Boss) do
+    BossTab:CreateButton("Teleport " .. boss, function() print("Teleporting to " .. boss) end)
+end
+
+BossTab:CreateSection("🌊 Biển 2")
+local Sea2Boss = {"Diamond", "Ice Castle Awaken", "Factory Manager", "Cursed Captain", "Rip_Indra", "Greybeard"}
+for _, boss in pairs(Sea2Boss) do
+    BossTab:CreateButton("Teleport " .. boss, function() print("Teleporting to " .. boss) end)
+end
+
+BossTab:CreateSection("🌊 Biển 3")
+local Sea3Boss = {"Pirate Millionaire", "Captain Elephant", "Beautiful Pirate", "Longma", "Stone", "Island Empress", "Kilo Admiral", "Dough King", "Cake Queen", "Tide Keeper", "Leviathan", "Kitsune Shrine Boss"}
+for _, boss in pairs(Sea3Boss) do
+    BossTab:CreateButton("Teleport " .. boss, function() print("Teleporting to " .. boss) end)
+end
+
+local EventTab = Window:CreateTab("🎉 Sự Kiện")
+EventTab:CreateToggle("Auto Sea Beast", function(state) Settings.AutoSeaBeast = state end)
+EventTab:CreateToggle("Auto Leviathan", function(state) Settings.AutoLeviathan = state end)
+EventTab:CreateToggle("Auto Kitsune Shrine", function(state) Settings.AutoKitsuneShrine = state end)
+EventTab:CreateToggle("Auto Mirage Island", function(state) Settings.AutoMirage = state end)
+EventTab:CreateToggle("Auto Event", function(state) Settings.AutoEvent = state end)
+
+local RaidTab = Window:CreateTab("🏛️ Raid")
+RaidTab:CreateToggle("Auto Raid", function(state) Settings.AutoRaid = state end)
+RaidTab:CreateToggle("Auto Dungeon", function(state) Settings.AutoDungeon = state end)
+RaidTab:CreateToggle("Auto Awakening Raid", function(state) Settings.AutoAwakeningRaid = state end)
+RaidTab:CreateButton("Buy Raid Chip", function() print("Buying Raid Chip") end)
+
+local RaceTab = Window:CreateTab("🧬 Chủng Tộc")
+RaceTab:CreateToggle("Auto V4 Race", function(state) Settings.AutoV4 = state end)
+local Races = {"Human", "Rabbit", "Fishman", "Sky", "Ghoul", "Cyborg"}
+for _, race in pairs(Races) do
+    RaceTab:CreateToggle("Auto " .. race .. " Race", function(state) Settings["Auto" .. race] = state end)
+end
+
+local FightingTab = Window:CreateTab("⚡ Võ Học & Haki")
+FightingTab:CreateToggle("Auto Melee", function(state) Settings.AutoMelee = state end)
+FightingTab:CreateToggle("Auto Haki", function(state) Settings.AutoHaki = state end)
+FightingTab:CreateToggle("Auto Observation", function(state) Settings.AutoObservation = state end)
+
+FightingTab:CreateSection("🥊 Võ Học")
+local MeleeStyles = {"Combat", "Dark Step", "Electro", "Water Kung Fu", "Dragon Breath", "Superhuman", "Death Step", "Sharkman Karate", "Electric Claw", "Dragon Talon", "Godhuman", "Sanguine Art"}
+for _, style in pairs(MeleeStyles) do
+    FightingTab:CreateButton("Equip " .. style, function() print("Equipping " .. style) end)
+end
+
+local ESPTab = Window:CreateTab("👁️ ESP")
+ESPTab:CreateToggle("ESP Player", function(state) Settings.ESPPlayer = state end)
+ESPTab:CreateToggle("ESP Fruit", function(state) Settings.ESPFruit = state end)
+ESPTab:CreateToggle("ESP Chest", function(state) Settings.ESPChest = state end)
+ESPTab:CreateToggle("ESP Boss", function(state) Settings.ESPBoss = state end)
+ESPTab:CreateToggle("ESP Item", function(state) Settings.ESPItem = state end)
+
+local QuestTab = Window:CreateTab("📜 Nhiệm Vụ")
+QuestTab:CreateToggle("Auto Quest", function(state) Settings.AutoQuest = state end)
+local Quests = {"Saber", "Pole (V2)", "Soul Guitar", "Elite Hunter", "Cursed Dual Katana", "Tushita", "Yama", "Hallow Scythe"}
+for _, quest in pairs(Quests) do
+    QuestTab:CreateToggle("Auto " .. quest .. " Quest", function(state) Settings["Auto" .. quest:gsub(" ", "")] = state end)
+end
+
+local MiscTab = Window:CreateTab("⚙️ Misc")
+MiscTab:CreateToggle("Anti-AFK", function(state) Settings.AntiAFK = state end)
+MiscTab:CreateToggle("No Clip", function(state) Settings.NoClip = state end)
+MiscTab:CreateToggle("Fly", function(state) Settings.Fly = state end)
+MiscTab:CreateToggle("Infinite Dash", function(state) Settings.InfiniteDash = state end)
+MiscTab:CreateToggle("Auto Rejoin", function(state) Settings.AutoRejoin = state end)
+
+notify("ThanhNam👑 Hub", "Loaded successfully!", 2)
+print("[ThanhNam👑 Hub] Loaded!")
